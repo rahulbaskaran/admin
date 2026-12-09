@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS Electrical Solutions Pte Ltd — Employee Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background-color: #f3f6f9; color: #1e293b; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .nav-item.active { background-color: rgba(200, 32, 50, 0.22); color: #ffffff; border-left: 3px solid #e11d48; font-weight: 600; }
+    .nav-item.active i { color: #fb7185; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Sidebar -->
+  <aside class="w-full lg:w-68 lg:w-72 bg-[#111827] text-slate-300 flex flex-col shrink-0 lg:sticky lg:top-0 lg:h-screen">
+    <!-- Company Logo & Name Header -->
+    <div class="px-5 py-5 border-b border-slate-800 flex items-center gap-3.5">
+      <!-- Embedded PS Electrical Solutions Pte Ltd Emblem -->
+      <div class="w-12 h-12 shrink-0 rounded-full shadow-md overflow-hidden bg-white flex items-center justify-center">
+        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="PS Electrical Solutions Logo">
+          <circle cx="100" cy="100" r="98" fill="#c82032" />
+          <circle cx="100" cy="100" r="89" fill="none" stroke="#ffffff" stroke-width="3.5" />
+          <text x="58" y="128" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="bold">P</text>
+          <text x="93" y="156" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="bold">S</text>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-white font-bold tracking-tight text-sm leading-snug">PS Electrical Solutions</div>
+        <div class="text-[11px] font-medium text-rose-400">Pte Ltd &bull; HR Portal</div>
+      </div>
+    </div>
+
+    <!-- Employee Selector List -->
+    <div class="p-4 border-b border-slate-800">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Employee Directory</span>
+        <button onclick="openEmployeeModal(false)" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">
+          + Add New
+        </button>
+      </div>
+      <div id="sidebarEmployeeList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- Working Sidebar Dashboard Navigation -->
+    <nav id="sidebarNav" class="p-4 space-y-1 text-sm flex-1 overflow-y-auto">
+      <button type="button" data-view="all" onclick="switchDashboardView('all', this)"
+        class="nav-item active w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-solid fa-table-columns w-4 text-slate-400"></i> Full Employee Dossier
+      </button>
+      <button type="button" data-view="sec-profile" onclick="switchDashboardView('sec-profile', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-regular fa-id-badge w-4 text-slate-400"></i> Personal & Contact
+      </button>
+      <button type="button" data-view="sec-employment" onclick="switchDashboardView('sec-employment', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-solid fa-briefcase w-4 text-slate-400"></i> Employment & Salary
+      </button>
+      <button type="button" data-view="sec-workpermit" onclick="switchDashboardView('sec-workpermit', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-solid fa-passport w-4 text-slate-400"></i> Work Permit & FIN
+      </button>
+      <button type="button" data-view="sec-training" onclick="switchDashboardView('sec-training', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-solid fa-helmet-safety w-4 text-slate-400"></i> BCSS & Safety Training
+      </button>
+      <button type="button" data-view="sec-leave" onclick="switchDashboardView('sec-leave', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-regular fa-calendar-check w-4 text-slate-400"></i> Leave Management
+      </button>
+      <button type="button" data-view="sec-documents" onclick="switchDashboardView('sec-documents', this)"
+        class="nav-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800/70 transition">
+        <i class="fa-regular fa-folder-open w-4 text-slate-400"></i> Documents Vault
+      </button>
+    </nav>
+
+    <!-- Google Sheets Connection Widget -->
+    <div class="p-4 m-3 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="font-semibold text-white flex items-center gap-1.5">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Google Sheets
+        </span>
+        <button onclick="openSettingsModal()" class="text-rose-400 hover:underline font-medium">Configure</button>
+      </div>
+      <p id="syncStatusText" class="text-slate-400 leading-relaxed">Local Mode. Connect Apps Script URL to sync.</p>
+      <button onclick="syncFromSheets()" class="mt-2.5 w-full py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-medium transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-rotate"></i> Refresh from Sheet
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <div class="relative w-full sm:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="searchInput" type="text" oninput="filterSidebar(this.value)"
+            placeholder="Search employee name, ID, FIN..."
+            class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-rose-600" />
+        </div>
+        <span id="activeViewBadge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 text-xs font-semibold border border-rose-100">
+          Viewing: Full Dossier
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openEmployeeModal(false)" class="px-3.5 py-2 rounded-lg bg-[#c82032] hover:bg-[#a91928] text-white text-sm font-medium transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-user-plus"></i> Add Employee
+        </button>
+        <button onclick="openSettingsModal()" class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition" title="Google Sheets API Settings">
+          <i class="fa-solid fa-table text-slate-500 mr-1"></i> Sheet API
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900 flex items-center gap-2.5">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastMessage">Saved to Google Sheets</span>
+    </div>
+
+    <!-- Content Container -->
+    <main class="p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- Top Profile Banner Card -->
+      <section id="sec-profile" class="dashboard-section card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div class="relative">
+            <img id="empPhoto" src="" alt="Employee Photo"
+              class="w-24 h-24 rounded-2xl object-cover border-2 border-slate-200 bg-slate-100" />
+            <span id="empStatusBadge" class="absolute -top-2 -right-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              Active
+            </span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 id="empNameHeader" class="text-2xl font-bold text-slate-900">—</h1>
+              <span id="empIdPill" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">—</span>
+            </div>
+            <p id="empDesignationSub" class="text-sm text-slate-600 font-medium mt-1">—</p>
+            <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-slate-600">
+              <span class="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200">
+                <i class="fa-solid fa-bolt text-rose-500 mr-1"></i> <span id="empDeptTag">—</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200">
+                <i class="fa-solid fa-globe text-slate-400 mr-1"></i> <span id="empNatTag">—</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200">
+                <i class="fa-regular fa-calendar text-slate-400 mr-1"></i> Joined <span id="empJoinTag">—</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 w-full md:w-auto">
+          <button onclick="openEmployeeModal(true)" class="px-4 py-2 rounded-lg bg-[#c82032] hover:bg-[#a91928] text-white text-sm font-medium transition flex items-center gap-2">
+            <i class="fa-regular fa-pen-to-square"></i> Edit Profile
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium transition flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Print / PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- Row 1: 4 Structured Information Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <!-- Personal Details -->
+        <div id="card-personal" class="dashboard-section card p-5 space-y-3.5" data-group="sec-profile">
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i class="fa-regular fa-user text-[#c82032]"></i> Personal Details
+          </h2>
+          <div>
+            <div class="text-xs text-slate-400">Full Name</div>
+            <div id="detFullName" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Employee ID</div>
+            <div id="detEmpId" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Nationality</div>
+            <div id="detNationality" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <div class="text-xs text-slate-400">Gender</div>
+              <div id="detGender" class="text-sm font-medium text-slate-800">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Date of Birth</div>
+              <div id="detDob" class="text-sm font-medium text-slate-800">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Details -->
+        <div id="card-contact" class="dashboard-section card p-5 space-y-3.5" data-group="sec-profile">
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-address-book text-[#c82032]"></i> Contact Details
+          </h2>
+          <div>
+            <div class="text-xs text-slate-400">Mobile Number</div>
+            <div id="detMobile" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Email Address</div>
+            <div id="detEmail" class="text-sm font-medium text-slate-800 break-all">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Residential Address</div>
+            <div id="detAddress" class="text-sm font-medium text-slate-800 leading-snug">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Emergency Contact</div>
+            <div id="detEmergency" class="text-sm font-semibold text-rose-700">—</div>
+          </div>
+        </div>
+
+        <!-- Employment Information -->
+        <div id="sec-employment" class="dashboard-section card p-5 space-y-3.5" data-group="sec-employment">
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-briefcase text-[#c82032]"></i> Employment
+          </h2>
+          <div>
+            <div class="text-xs text-slate-400">Joining Date</div>
+            <div id="detJoiningDate" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Designation</div>
+            <div id="detDesignation" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Department</div>
+            <div id="detDepartment" class="text-sm font-medium text-slate-800">—</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <div class="text-xs text-slate-400">Monthly Salary</div>
+              <div id="detSalary" class="text-sm font-bold text-emerald-700">—</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Type</div>
+              <div id="detEmpType" class="text-sm font-medium text-slate-800">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Work Permit & Visa -->
+        <div id="sec-workpermit" class="dashboard-section card p-5 space-y-3.5" data-group="sec-workpermit">
+          <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-id-card-clip text-[#c82032]"></i> Work Permit
+          </h2>
+          <div>
+            <div class="text-xs text-slate-400">FIN (Foreign Identification No.)</div>
+            <div id="detFin" class="text-sm font-bold text-slate-900 tracking-wide">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Permit Type</div>
+            <div id="detPermitType" class="text-sm font-semibold text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Issue Date</div>
+            <div id="detIssueDate" class="text-sm font-medium text-slate-800">—</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Expiry Date</div>
+            <div id="detExpiryDate" class="text-sm font-semibold text-slate-800">—</div>
+            <div id="detExpiryCountdown" class="mt-1 inline-block text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: Training, Leave Tracker, Documents -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Training & Qualifications (4 cols) -->
+        <div id="sec-training" class="dashboard-section card p-5 lg:col-span-4 flex flex-col" data-group="sec-training">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-certificate text-[#c82032]"></i> Training & BCSS
+            </h2>
+            <button onclick="openModal('trainingModal')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+              + Add Course
+            </button>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100">
+                  <th class="py-2 pr-2">Course / Qualification</th>
+                  <th class="py-2 px-2">Status</th>
+                  <th class="py-2 pl-2 text-right">Valid Until</th>
+                </tr>
+              </thead>
+              <tbody id="trainingTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Leave Tracker & Past History (4 cols) -->
+        <div id="sec-leave" class="dashboard-section card p-5 lg:col-span-4 flex flex-col" data-group="sec-leave">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-regular fa-calendar-days text-[#c82032]"></i> Leave Tracker
+            </h2>
+            <button onclick="openModal('leaveModal')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+              + Log Leave
+            </button>
+          </div>
+
+          <!-- Annual Leave Balance Ring -->
+          <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-100 mb-4">
+            <svg class="w-16 h-16 -rotate-90 shrink-0" viewBox="0 0 36 36">
+              <path class="text-slate-200" stroke-width="3.8" stroke="currentColor" fill="none"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="leaveProgressArc" class="text-[#c82032] transition-all duration-500" stroke-dasharray="60, 100" stroke-width="3.8" stroke-linecap="round" stroke="currentColor" fill="none"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="flex-1 min-w-0">
+              <div id="leaveRemainingText" class="text-lg font-bold text-slate-900">— Days Remaining</div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                <span id="leaveTotalText">14</span> Days Annual Entitlement &bull; <span id="leaveUsedText" class="font-semibold text-rose-700">0 Used</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Past Leave History</div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase text-slate-400 border-b border-slate-100">
+                  <th class="py-1.5 pr-2">Dates</th>
+                  <th class="py-1.5 px-1">Days</th>
+                  <th class="py-1.5 px-1">Type</th>
+                  <th class="py-1.5 pl-1 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="leaveTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Documents & Compliance Vault (4 cols) -->
+        <div id="sec-documents" class="dashboard-section card p-5 lg:col-span-4 flex flex-col" data-group="sec-documents">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-shield text-[#c82032]"></i> Documents Vault
+            </h2>
+            <button onclick="openModal('docModal')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+              + Add Doc
+            </button>
+          </div>
+          <div id="documentsList" class="space-y-2.5 flex-1"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Add / Edit Employee Modal -->
+  <div id="employeeModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="employeeModalTitle" class="text-lg font-bold text-slate-900">Add / Edit Employee</h3>
+        <button onclick="closeModal('employeeModal')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="employeeForm" onsubmit="submitEmployeeForm(event)" class="p-6 space-y-5 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Employee ID *</label>
+            <input name="employeeId" required class="w-full px-3 py-2 border rounded-lg" placeholder="PSE-2026-001" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
+            <input name="fullName" required class="w-full px-3 py-2 border rounded-lg" placeholder="Enter employee full name" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nationality *</label>
+            <input name="nationality" required class="w-full px-3 py-2 border rounded-lg" placeholder="e.g. Singaporean / Malaysian" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label>
+            <input type="date" name="dob" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Gender</label>
+            <select name="gender" class="w-full px-3 py-2 border rounded-lg">
+              <option>Male</option>
+              <option>Female</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Photo URL (optional)</label>
+            <input name="photoUrl" class="w-full px-3 py-2 border rounded-lg" placeholder="https://..." />
+          </div>
+        </div>
+
+        <hr />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number *</label>
+            <input name="mobile" required class="w-full px-3 py-2 border rounded-lg" placeholder="+65 9XXX XXXX" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+            <input type="email" name="email" class="w-full px-3 py-2 border rounded-lg" placeholder="employee@pselectrical.com.sg" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Residential Address</label>
+            <input name="address" class="w-full px-3 py-2 border rounded-lg" placeholder="Singapore residential address" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Emergency Contact (Name, Relation & Phone) *</label>
+            <input name="emergencyContact" required class="w-full px-3 py-2 border rounded-lg" placeholder="Next-of-Kin Name (Relation) - +65 8XXX XXXX" />
+          </div>
+        </div>
+
+        <hr />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Joining Date *</label>
+            <input type="date" name="joiningDate" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Designation *</label>
+            <input name="designation" required class="w-full px-3 py-2 border rounded-lg" placeholder="e.g. Licensed Electrical Technician" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+            <input name="department" class="w-full px-3 py-2 border rounded-lg" placeholder="Electrical Engineering & M&E" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Salary (SGD)</label>
+            <input name="salary" class="w-full px-3 py-2 border rounded-lg" placeholder="3800.00" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Employment Type</label>
+            <select name="employmentType" class="w-full px-3 py-2 border rounded-lg">
+              <option>Full-Time</option>
+              <option>Contract</option>
+              <option>Part-Time</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Annual Leave Entitlement (Days)</label>
+            <input type="number" name="annualLeaveTotal" value="14" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+        </div>
+
+        <hr />
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">FIN / NRIC Number *</label>
+            <input name="fin" required class="w-full px-3 py-2 border rounded-lg" placeholder="G1234567X" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Permit Type</label>
+            <select name="permitType" class="w-full px-3 py-2 border rounded-lg">
+              <option>Work Permit</option>
+              <option>S Pass</option>
+              <option>Employment Pass (EP)</option>
+              <option>Singapore PR / Citizen</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Permit Issue Date</label>
+            <input type="date" name="permitIssueDate" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Permit Expiry Date</label>
+            <input type="date" name="permitExpiryDate" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-3 border-t">
+          <button type="button" onclick="closeModal('employeeModal')" class="px-4 py-2 rounded-lg border text-slate-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#c82032] hover:bg-[#a91928] text-white font-semibold">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add Training Modal -->
+  <div id="trainingModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Training / Safety Course</h3>
+        <button onclick="closeModal('trainingModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitTrainingForm(event)" class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Course Name *</label>
+          <input name="courseName" required class="w-full px-3 py-2 border rounded-lg" placeholder="BCSS (Building Construction Supervisors Safety)" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select name="status" class="w-full px-3 py-2 border rounded-lg">
+              <option>Certified</option>
+              <option>Completed</option>
+              <option>Pending Renewal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Valid Until</label>
+            <input type="date" name="validUntil" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('trainingModal')" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#c82032] text-white font-semibold">Save Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Log Leave Modal -->
+  <div id="leaveModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Log Past / Approved Leave</h3>
+        <button onclick="closeModal('leaveModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitLeaveForm(event)" class="p-6 space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date *</label>
+            <input type="date" name="startDate" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">End Date *</label>
+            <input type="date" name="endDate" required class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Number of Days *</label>
+            <input type="number" step="0.5" name="days" required value="1" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Leave Type</label>
+            <select name="leaveType" class="w-full px-3 py-2 border rounded-lg">
+              <option>Annual Leave</option>
+              <option>Medical Leave (MC)</option>
+              <option>Compassionate Leave</option>
+              <option>Unpaid Leave</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('leaveModal')" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#c82032] text-white font-semibold">Save Leave</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Add Document Modal -->
+  <div id="docModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Compliance Document</h3>
+        <button onclick="closeModal('docModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="submitDocForm(event)" class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Document Type / Name *</label>
+          <input name="documentName" required class="w-full px-3 py-2 border rounded-lg" placeholder="Passport / Work Permit / Employment Contract" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Reference / ID No.</label>
+            <input name="referenceNumber" class="w-full px-3 py-2 border rounded-lg" placeholder="E1234567A" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Verification Status</label>
+            <select name="status" class="w-full px-3 py-2 border rounded-lg">
+              <option>Verified</option>
+              <option>Signed</option>
+              <option>Uploaded</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Google Drive / File Link</label>
+          <input name="fileUrl" class="w-full px-3 py-2 border rounded-lg" placeholder="https://drive.google.com/..." />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('docModal')" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#c82032] text-white font-semibold">Save Document</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Google Sheets API Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200">
+      <div class="px-6 py-4 border-b flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Google Sheets Apps Script Connection</h3>
+        <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <p class="text-slate-600 text-xs leading-relaxed">
+          Paste your deployed Google Apps Script Web App URL (<code class="bg-slate-100 px-1 py-0.5 rounded">https://script.google.com/macros/s/.../exec</code>) below to read and save all PS Electrical Solutions Pte Ltd records directly in Google Sheets.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Apps Script Web App URL</label>
+          <input id="scriptUrlInput" type="url" class="w-full px-3 py-2 border rounded-lg text-xs" placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-lg border">Cancel</button>
+          <button onclick="saveScriptUrl()" class="px-4 py-2 rounded-lg bg-[#c82032] text-white font-semibold">Connect & Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    // Optional: Paste your deployed Apps Script Web App URL here before uploading to GitHub
+    const DEFAULT_SCRIPT_URL = "";
+
+    let SCRIPT_URL = localStorage.getItem("ps_elec_script_url") || DEFAULT_SCRIPT_URL;
+
+    // Single Sample Employee for PS Electrical Solutions Pte Ltd
+    const SAMPLE_EMPLOYEES = [
+      {
+        employeeId: "PSE-2026-001",
+        fullName: "Arjun Nair",
+        photoUrl: "",
+        nationality: "Indian (S Pass Holder)",
+        dob: "1993-04-18",
+        gender: "Male",
+        mobile: "+65 9482 7105",
+        email: "arjun.nair@pselectrical.com.sg",
+        address: "Blk 312 Jurong East Street 32, #05-218, Singapore 600312",
+        emergencyContact: "Priya Nair (Spouse) - +65 8714 2930",
+        joiningDate: "2024-02-01",
+        designation: "Electrical Site Supervisor",
+        department: "Electrical & M&E Operations",
+        salary: "3850.00",
+        employmentType: "Full-Time",
+        fin: "G7492815L",
+        permitType: "S Pass",
+        permitIssueDate: "2024-01-25",
+        permitExpiryDate: "2027-01-24",
+        annualLeaveTotal: 14,
+        status: "Active",
+        training: [
+          { courseName: "BCSS (Building Construction Supervisors Safety)", status: "Certified", validUntil: "2028-02-15" },
+          { courseName: "Work at Height for Supervisors", status: "Completed", validUntil: "2027-06-10" },
+          { courseName: "Occupational First Aid (CPR + AED)", status: "Certified", validUntil: "2027-03-20" },
+          { courseName: "EMA Electrical Safety & Lockout-Tagout", status: "Completed", validUntil: "Permanent" }
+        ],
+        leaveHistory: [
+          { startDate: "2026-08-10", endDate: "2026-08-13", days: 4, leaveType: "Annual Leave", status: "Approved" },
+          { startDate: "2026-03-19", endDate: "2026-03-20", days: 2, leaveType: "Annual Leave", status: "Approved" }
+        ],
+        documents: [
+          { documentName: "Passport", referenceNumber: "No. Z5829104", status: "Verified", fileUrl: "#" },
+          { documentName: "Work Permit / FIN Card", referenceNumber: "FIN: G7492815L", status: "Verified", fileUrl: "#" },
+          { documentName: "Employment Contract", referenceNumber: "Signed 01 Feb 2024", status: "Signed", fileUrl: "#" },
+          { documentName: "BCSS & Safety Certificates", referenceNumber: "MOM Accredited", status: "Uploaded", fileUrl: "#" }
+        ]
+      }
+    ];
+
+    let employees = [...SAMPLE_EMPLOYEES];
+    let selectedEmployeeId = employees[0].employeeId;
+
+    // Initialize App
+    window.addEventListener("DOMContentLoaded", () => {
+      updateConnectionUI();
+      renderSidebar(employees);
+      renderSelectedEmployee();
+      if (SCRIPT_URL) {
+        syncFromSheets();
+      }
+    });
+
+    // Working Sidebar Navigation Controller
+    function switchDashboardView(viewId, btnEl) {
+      // Update active sidebar button styling
+      document.querySelectorAll("#sidebarNav .nav-item").forEach(btn => btn.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      const badge = document.getElementById("activeViewBadge");
+      const allSections = document.querySelectorAll(".dashboard-section");
+
+      if (viewId === "all") {
+        allSections.forEach(sec => sec.classList.remove("hidden", "ring-2", "ring-rose-500"));
+        if (badge) badge.textContent = "Viewing: Full Dossier";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Show top profile header + highlight and focus the selected dashboard module
+      allSections.forEach(sec => {
+        const isProfileHeader = sec.id === "sec-profile";
+        const matchesGroup = sec.id === viewId || sec.dataset.group === viewId;
+        if (isProfileHeader || matchesGroup) {
+          sec.classList.remove("hidden");
+          if (matchesGroup && !isProfileHeader) {
+            sec.classList.add("ring-2", "ring-rose-500");
+          } else {
+            sec.classList.remove("ring-2", "ring-rose-500");
+          }
+        } else {
+          sec.classList.add("hidden");
+          sec.classList.remove("ring-2", "ring-rose-500");
+        }
+      });
+
+      if (badge && btnEl) {
+        badge.textContent = "Viewing: " + btnEl.textContent.trim();
+      }
+    }
+
+    function updateConnectionUI() {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncStatusText");
+      if (SCRIPT_URL) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        txt.textContent = "Connected to Google Sheets API.";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        txt.textContent = "Local Mode. Click Configure to link Google Sheets.";
+      }
+    }
+
+    async function syncFromSheets() {
+      if (!SCRIPT_URL) {
+        openSettingsModal();
+        return;
+      }
+      showToast("Syncing with Google Sheets...", "fa-spinner fa-spin");
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        if (json.status === "success") {
+          if (json.data.length > 0) {
+            employees = json.data;
+            if (!employees.find(e => e.employeeId === selectedEmployeeId)) {
+              selectedEmployeeId = employees[0].employeeId;
+            }
+          }
+          renderSidebar(employees);
+          renderSelectedEmployee();
+          showToast("Synced with Google Sheets (" + json.data.length + " records)");
+        } else {
+          showToast("Sheet Error: " + json.message, "fa-triangle-exclamation text-rose-400");
+        }
+      } catch (err) {
+        showToast("Connection failed. Check Web App URL & permissions.", "fa-triangle-exclamation text-rose-400");
+      }
+    }
+
+    async function postToSheets(action, data) {
+      if (!SCRIPT_URL) {
+        applyLocalFallback(action, data);
+        showToast("Saved locally (Configure Sheet API to sync to Google Sheets)");
+        return;
+      }
+      showToast("Saving to Google Sheets...", "fa-spinner fa-spin");
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, data })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          if (action === "saveEmployee") selectedEmployeeId = data.employeeId;
+          await syncFromSheets();
+          showToast("Saved directly to Google Sheets!");
+        } else {
+          showToast("Error: " + json.message, "fa-triangle-exclamation text-rose-400");
+        }
+      } catch (err) {
+        showToast("Failed to save to Google Sheets.", "fa-triangle-exclamation text-rose-400");
+      }
+    }
+
+    function applyLocalFallback(action, data) {
+      if (action === "saveEmployee") {
+        const idx = employees.findIndex(e => e.employeeId === data.employeeId);
+        if (idx >= 0) {
+          employees[idx] = { ...employees[idx], ...data };
+        } else {
+          employees.push({ ...data, training: [], leaveHistory: [], documents: [] });
+        }
+        selectedEmployeeId = data.employeeId;
+      } else {
+        const emp = employees.find(e => e.employeeId === data.employeeId);
+        if (!emp) return;
+        if (action === "addTraining") emp.training.push(data);
+        if (action === "addLeave") emp.leaveHistory.unshift(data);
+        if (action === "addDocument") emp.documents.push(data);
+      }
+      renderSidebar(employees);
+      renderSelectedEmployee();
+    }
+
+    function renderSidebar(list) {
+      const container = document.getElementById("sidebarEmployeeList");
+      container.innerHTML = list.map(emp => {
+        const active = emp.employeeId === selectedEmployeeId;
+        return `
+          <button type="button" onclick="selectEmployee('${emp.employeeId}')"
+            class="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 transition ${active ? 'bg-[#c82032] text-white font-semibold' : 'hover:bg-slate-800 text-slate-300'}">
+            <div class="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0">
+              ${(emp.fullName || '?').charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs truncate">${emp.fullName}</div>
+              <div class="text-[10px] ${active ? 'text-rose-100' : 'text-slate-400'} truncate">${emp.employeeId}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function filterSidebar(q) {
+      const term = q.toLowerCase();
+      const filtered = employees.filter(e =>
+        (e.fullName || "").toLowerCase().includes(term) ||
+        (e.employeeId || "").toLowerCase().includes(term) ||
+        (e.fin || "").toLowerCase().includes(term)
+      );
+      renderSidebar(filtered);
+    }
+
+    function selectEmployee(id) {
+      selectedEmployeeId = id;
+      renderSidebar(employees);
+      renderSelectedEmployee();
+    }
+
+    function renderSelectedEmployee() {
+      const emp = employees.find(e => e.employeeId === selectedEmployeeId) || employees[0];
+      if (!emp) return;
+
+      const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.fullName || 'Employee')}&background=c82032&color=fff&size=200`;
+      document.getElementById("empPhoto").src = emp.photoUrl || fallbackAvatar;
+      document.getElementById("empPhoto").onerror = function() { this.src = fallbackAvatar; };
+
+      document.getElementById("empStatusBadge").textContent = emp.status || "Active";
+      document.getElementById("empNameHeader").textContent = emp.fullName || "—";
+      document.getElementById("empIdPill").textContent = emp.employeeId || "—";
+      document.getElementById("empDesignationSub").textContent = emp.designation || "—";
+      document.getElementById("empDeptTag").textContent = emp.department || "—";
+      document.getElementById("empNatTag").textContent = emp.nationality || "—";
+      document.getElementById("empJoinTag").textContent = emp.joiningDate || "—";
+
+      // Personal
+      document.getElementById("detFullName").textContent = emp.fullName || "—";
+      document.getElementById("detEmpId").textContent = emp.employeeId || "—";
+      document.getElementById("detNationality").textContent = emp.nationality || "—";
+      document.getElementById("detGender").textContent = emp.gender || "—";
+      document.getElementById("detDob").textContent = emp.dob || "—";
+
+      // Contact
+      document.getElementById("detMobile").textContent = emp.mobile || "—";
+      document.getElementById("detEmail").textContent = emp.email || "—";
+      document.getElementById("detAddress").textContent = emp.address || "—";
+      document.getElementById("detEmergency").textContent = emp.emergencyContact || "—";
+
+      // Employment
+      document.getElementById("detJoiningDate").textContent = emp.joiningDate || "—";
+      document.getElementById("detDesignation").textContent = emp.designation || "—";
+      document.getElementById("detDepartment").textContent = emp.department || "—";
+      document.getElementById("detSalary").textContent = emp.salary ? `$${Number(emp.salary).toLocaleString()} / Mo` : "—";
+      document.getElementById("detEmpType").textContent = emp.employmentType || "Full-Time";
+
+      // Work Permit
+      document.getElementById("detFin").textContent = emp.fin || "—";
+      document.getElementById("detPermitType").textContent = emp.permitType || "—";
+      document.getElementById("detIssueDate").textContent = emp.permitIssueDate || "—";
+      document.getElementById("detExpiryDate").textContent = emp.permitExpiryDate || "—";
+
+      const countdownEl = document.getElementById("detExpiryCountdown");
+      if (emp.permitExpiryDate) {
+        const daysLeft = Math.ceil((new Date(emp.permitExpiryDate) - new Date()) / (1000 * 60 * 60 * 24));
+        if (daysLeft < 0) {
+          countdownEl.textContent = `Expired (${Math.abs(daysLeft)} days ago)`;
+          countdownEl.className = "mt-1 inline-block text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+        } else if (daysLeft <= 60) {
+          countdownEl.textContent = `Expiring Soon (${daysLeft} days left)`;
+          countdownEl.className = "mt-1 inline-block text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+        } else {
+          countdownEl.textContent = `Valid (${daysLeft} days remaining)`;
+          countdownEl.className = "mt-1 inline-block text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700";
+        }
+      } else {
+        countdownEl.textContent = "No Expiry Set";
+      }
+
+      // Training
+      const trnBody = document.getElementById("trainingTableBody");
+      const trainings = emp.training || [];
+      trnBody.innerHTML = trainings.length ? trainings.map(t => `
+        <tr>
+          <td class="py-2.5 pr-2 font-medium text-slate-800">${t.courseName}</td>
+          <td class="py-2.5 px-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">${t.status}</span>
+          </td>
+          <td class="py-2.5 pl-2 text-right text-slate-600 whitespace-nowrap">${t.validUntil || 'Permanent'}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="3" class="py-4 text-center text-slate-400">No courses recorded yet.</td></tr>`;
+
+      // Leave Calculations & History
+      const leaves = emp.leaveHistory || [];
+      const totalEnt = Number(emp.annualLeaveTotal) || 14;
+      const usedAnnual = leaves
+        .filter(l => (l.leaveType || "").toLowerCase().includes("annual") && l.status === "Approved")
+        .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
+      const remaining = Math.max(0, totalEnt - usedAnnual);
+      const pct = totalEnt > 0 ? Math.min(100, Math.round((remaining / totalEnt) * 100)) : 0;
+
+      document.getElementById("leaveRemainingText").textContent = `${remaining} Days Remaining`;
+      document.getElementById("leaveTotalText").textContent = totalEnt;
+      document.getElementById("leaveUsedText").textContent = `${usedAnnual} Used`;
+      document.getElementById("leaveProgressArc").setAttribute("stroke-dasharray", `${pct}, 100`);
+
+      const lvBody = document.getElementById("leaveTableBody");
+      lvBody.innerHTML = leaves.length ? leaves.map(l => `
+        <tr>
+          <td class="py-2 pr-2 text-slate-700 whitespace-nowrap">${l.startDate} → ${l.endDate}</td>
+          <td class="py-2 px-1 font-semibold text-slate-800">${l.days}d</td>
+          <td class="py-2 px-1 text-slate-600">${l.leaveType}</td>
+          <td class="py-2 pl-1 text-right">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">${l.status}</span>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="py-4 text-center text-slate-400">No past leave entries.</td></tr>`;
+
+      // Documents
+      const docList = document.getElementById("documentsList");
+      const docs = emp.documents || [];
+      docList.innerHTML = docs.length ? docs.map(d => `
+        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[#c82032] shrink-0">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 truncate">${d.documentName}</div>
+              <div class="text-[11px] text-slate-500 truncate">${d.referenceNumber || 'Compliance Record'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700">${d.status}</span>
+            ${d.fileUrl && d.fileUrl !== '#' ? `<a href="${d.fileUrl}" target="_blank" class="p-1.5 rounded-lg border bg-white hover:bg-slate-100 text-slate-600 text-xs"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+          </div>
+        </div>
+      `).join("") : `<div class="py-6 text-center text-xs text-slate-400">No documents uploaded yet.</div>`;
+    }
+
+    // Form Handlers
+    function openEmployeeModal(isEdit) {
+      const form = document.getElementById("employeeForm");
+      form.reset();
+      if (isEdit) {
+        const emp = employees.find(e => e.employeeId === selectedEmployeeId);
+        document.getElementById("employeeModalTitle").textContent = "Edit Employee Profile";
+        Object.keys(emp).forEach(k => {
+          if (form.elements[k]) form.elements[k].value = emp[k];
+        });
+      } else {
+        document.getElementById("employeeModalTitle").textContent = "Register New Employee";
+        form.elements["employeeId"].value = "PSE-" + new Date().getFullYear() + "-" + String(employees.length + 1).padStart(3, "0");
+      }
+      openModal("employeeModal");
+    }
+
+    function submitEmployeeForm(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      closeModal("employeeModal");
+      postToSheets("saveEmployee", data);
+    }
+
+    function submitTrainingForm(e) {
+      e.preventDefault();
+      const emp = employees.find(x => x.employeeId === selectedEmployeeId);
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      data.employeeId = emp.employeeId;
+      data.employeeName = emp.fullName;
+      e.target.reset();
+      closeModal("trainingModal");
+      postToSheets("addTraining", data);
+    }
+
+    function submitLeaveForm(e) {
+      e.preventDefault();
+      const emp = employees.find(x => x.employeeId === selectedEmployeeId);
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      data.employeeId = emp.employeeId;
+      data.employeeName = emp.fullName;
+      data.status = "Approved";
+      e.target.reset();
+      closeModal("leaveModal");
+      postToSheets("addLeave", data);
+    }
+
+    function submitDocForm(e) {
+      e.preventDefault();
+      const emp = employees.find(x => x.employeeId === selectedEmployeeId);
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      data.employeeId = emp.employeeId;
+      data.employeeName = emp.fullName;
+      e.target.reset();
+      closeModal("docModal");
+      postToSheets("addDocument", data);
+    }
+
+    // Settings & Modal Utilities
+    function openSettingsModal() {
+      document.getElementById("scriptUrlInput").value = SCRIPT_URL;
+      openModal("settingsModal");
+    }
+
+    function saveScriptUrl() {
+      SCRIPT_URL = document.getElementById("scriptUrlInput").value.trim();
+      localStorage.setItem("ps_elec_script_url", SCRIPT_URL);
+      updateConnectionUI();
+      closeModal("settingsModal");
+      if (SCRIPT_URL) syncFromSheets();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function showToast(msg, iconClass = "fa-circle-check text-emerald-400") {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastIcon").className = "fa-solid " + iconClass;
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add("hidden"), 3500);
+    }
+  </script>
+</body>
+</html>
